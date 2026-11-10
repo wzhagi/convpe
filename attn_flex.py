@@ -18,13 +18,13 @@ def convpe_attention(q, kv, sink, score_bias=None):
         score_mod = None
     else:
         W = score_bias.size(-1)
-
+        Hb= score_bias.size(1)
         def score_mod(score, b, h, q_idx, kv_idx):
             w_idx = (q_idx + offset) - kv_idx
             in_window = (w_idx >= 0) & (w_idx < W)
             w_idx_safe = w_idx.clamp(0, W - 1)
             return score + torch.where(
-                in_window, score_bias[b, h, q_idx, w_idx_safe], 0
+                in_window, score_bias[b, h % Hb , q_idx, w_idx_safe], 0
             )
 
     block_mask = create_causal_mask(q_len, kv_len, offset, q.device)
