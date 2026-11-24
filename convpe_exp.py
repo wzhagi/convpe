@@ -14,13 +14,13 @@ class ConvPE(nn.Module):
         dim_model,
         window_size,
         dim_convpe,
-        heads=1,
+        num_heads=1,
         rank=0,
         groups=1,
         share=False,
     ):
         super().__init__()
-        self.out_dim = heads * window_size
+        self.out_dim = num_heads * window_size
         assert self.out_dim % window_size == 0
         assert self.out_dim % groups == 0
         assert dim_convpe % groups == 0
@@ -29,7 +29,7 @@ class ConvPE(nn.Module):
         self.groups = groups
         self.rank = rank
         self.share_weights = share
-        self.heads = heads
+        self.heads = num_heads
         self.kernel_in = dim_convpe // groups
         self.kernel_out = self.out_dim // groups
         in_dim = self.kernel_in * window_size
@@ -42,12 +42,12 @@ class ConvPE(nn.Module):
             self.convd = nn.Linear(in_dim, rank, bias=False)
             self.convu = nn.Linear(rank, self.kernel_out * groups)
 
-    def forward(self, x: Tensor, sbcache: Tensor = None, use_cache=False) -> Tensor:
+    def forward(self, x: Tensor, cache: Tensor = None, use_cache=False) -> Tensor:
         b, s, _ = x.shape
         w, g, ki, ko = self.window_size, self.groups, self.kernel_in, self.kernel_out
         xd_current = self.proj(x)
-        if sbcache is not None:
-            xd = torch.cat([sbcache, xd_current], dim=1)
+        if cache is not None:
+            xd = torch.cat([cache, xd_current], dim=1)
         else:
             xd = F.pad(xd_current, (0, 0, w - 1, 0))
         new_sbcache = xd[:, -(w - 1) :, :] if use_cache else None
