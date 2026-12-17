@@ -7,6 +7,10 @@ ConvPE (Convolutional Position Embedding) improves both the performance and effi
 | ![convpe](/paper/convpe.jpeg) | ![score_bias](/paper/score_bias.jpeg) |
 |---|---|
 
+## Installation
+
+### Just copy convpe.py and scaled_linear.py to your project.
+If you want higher performance, copy attn_tilelang_pretrain.py and attn_tilelang.py to your project.
 
 ## Evaluations Overview
 ![overview](/paper/overview.png)
@@ -127,11 +131,6 @@ All normalization layers use weight decay to 1 which means using **weight + 1** 
 ![](scaledlinear/wikitext103.png)
 
 Experiments shows that ConvPE with Full Scaled Linear Layers is the optimal choice.
-
-## Installation
-
-### Just copy convpe.py and scaled_linear.py to your project.
-If you want higher performance, copy attn_tilelang_pretrain.py and attn_tilelang.py to your project.
 
 ## Requirements
 
