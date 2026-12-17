@@ -1,0 +1,26 @@
+{
+  "architectures": [
+    "LanguageModel"
+  ],
+  "bos_token_id": 50256,
+  "dim_convpe": 0,
+  "dim_head": 64,
+  "dim_model": 192,
+  "dim_rope": 64,
+  "dtype": "float32",
+  "eos_token_id": 50256,
+  "hidden_size": 192,
+  "max_seq_len": 1024,
+  "model_type": "language_model",
+  "name": "rope",
+  "num_heads": 3,
+  "num_hidden_layers": 12,
+  "num_layers": 12,
+  "pad_token_id": 50256,
+  "seed": 42,
+  "tie_word_embeddings": true,
+  "transformers_version": "5.20.2",
+  "use_cache": false,
+  "vocab_size": 50257,
+  "win_convpe": 0
+}
