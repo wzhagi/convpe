@@ -1,0 +1,1 @@
+[WikiText-103] loss=3.5182 ppl=33.72 blocks=279
