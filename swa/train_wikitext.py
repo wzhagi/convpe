@@ -74,7 +74,7 @@ def main(cfg: dict | None = None):
     convpe.win_convpe = 128
 
     configs.append(rope) # Parameters: 14749741
-    configs.append(convpe) # Parameters: 15557005
+    # configs.append(convpe) # Parameters: 15557005
 
     print("========== configs to be trained ==========")
     for config in configs:

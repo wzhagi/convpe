@@ -42,7 +42,7 @@ class Transformer(nn.Module):
         self.ffns = nn.ModuleList(
             [GatedFeedForward(dim_model, dim_ffn) for _ in range(num_layers)]
         )
-        self.gkv_layers = [0, 4]
+        self.gkv_layers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
         self.wgkvs = nn.ModuleList(
             [
                 (
@@ -70,10 +70,8 @@ class Transformer(nn.Module):
             else:
                 cache = None
             gkv = None
-            if l in [2, 3, 4, 5]:
-                gkv = gkvs[0]
-            if l in [6, 7, 8, 9, 10, 11]:
-                gkv = gkvs[1]
+            if l in [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]:
+                gkv = gkvs[l - 2]
             attn_out, new_cache = self.attns[l](
                 x, global_kv=gkv, mask=mask, cache=cache, use_cache=use_cache
             )
