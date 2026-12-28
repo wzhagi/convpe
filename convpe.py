@@ -4,7 +4,6 @@ import torch.nn.functional as F
 from torch import Tensor
 from torch.nn.attention.flex_attention import flex_attention, create_block_mask
 from functools import lru_cache
-from scaled_linear import ScaledLinear
 
 
 class ConvPE(nn.Module):
@@ -24,8 +23,14 @@ class ConvPE(nn.Module):
         self.window_size = window_size
         self.dim_convpe = dim_convpe
         self.heads = num_heads
-        self.proj = ScaledLinear(dim_model, dim_convpe, False, normed_input=True)
-        self.conv = ScaledLinear(dim_convpe * window_size, num_heads * window_size)
+        try:
+            from scaled_linear import ScaledLinear
+
+            self.proj = ScaledLinear(dim_model, dim_convpe, False, normed_input=True)
+            self.conv = ScaledLinear(dim_convpe * window_size, num_heads * window_size)
+        except ImportError:
+            self.proj = nn.Linear(dim_model, dim_convpe, False)
+            self.conv = nn.Linear(dim_convpe * window_size, num_heads * window_size)
 
     def forward(self, x: Tensor, cache: Tensor = None, use_cache=False) -> Tensor:
         b, s, _ = x.shape
