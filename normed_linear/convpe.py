@@ -4,7 +4,6 @@ import torch.nn.functional as F
 from torch import Tensor
 from torch.nn.attention.flex_attention import flex_attention, create_block_mask
 from functools import lru_cache
-from scaled_linear import ScaledLinear
 
 
 class ConvPE(nn.Module):
@@ -19,27 +18,38 @@ class ConvPE(nn.Module):
         dim_convpe: int,
         window_size: int,
         num_heads: int = 1,
+        normed_linear=True,
+        learnable_padding=True,
     ):
         super().__init__()
         self.window_size = window_size
         self.dim_convpe = dim_convpe
         self.heads = num_heads
-        self.proj = ScaledLinear(dim_model, dim_convpe, False, normed_input=True)
-        self.conv = ScaledLinear(
-            dim_convpe * window_size, num_heads * window_size, True
-        )
+        if normed_linear:
+            from normed_linear import NormedLinear
+
+            self.proj = NormedLinear(dim_model, dim_convpe, False, normed_input=True)
+            self.conv = NormedLinear(dim_convpe * window_size, num_heads * window_size)
+        else:
+            self.proj = nn.Linear(dim_model, dim_convpe, False)
+            self.conv = nn.Linear(dim_convpe * window_size, num_heads * window_size)
+        if learnable_padding:
+            self.pad = nn.Parameter(torch.zeros(window_size - 1, dim_convpe))
 
     def forward(self, x: Tensor, cache: Tensor = None, use_cache=False) -> Tensor:
         b, s, _ = x.shape
         w = self.window_size
         xd = self.proj(x)
         if cache is None:
-            xd = F.pad(xd, (0, 0, w - 1, 0))
+            if hasattr(self, "pad"):
+                xd = torch.cat([self.pad.unsqueeze(0).expand(b, -1, -1), xd], dim=-2)
+            else:
+                xd = F.pad(xd, (0, 0, w - 1, 0))
         else:
             xd = torch.cat([cache, xd], dim=-2)
         new_cache = xd[:, -(w - 1) :, :] if use_cache else None
         xu = xd.unfold(-2, w, 1).flatten(-2)
-        bias = self.conv(xu).reshape(b, s, -1, w)
+        bias = self.conv(xu).unflatten(-1, (-1, w))
         return bias, new_cache
 
 

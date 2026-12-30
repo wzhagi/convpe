@@ -27,7 +27,7 @@ class LayerNorm(RMSNorm):
         return x * (rms_norm(self.weight + 1) * (self.weight_scale + 1))
 
 
-class ScaledLinear(torch.nn.Module):
+class NormedLinear(torch.nn.Module):
     def __init__(
         self,
         in_features,

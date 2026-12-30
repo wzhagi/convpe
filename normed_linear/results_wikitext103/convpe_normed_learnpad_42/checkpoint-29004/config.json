@@ -12,7 +12,7 @@
   "hidden_size": 192,
   "max_seq_len": 1024,
   "model_type": "language_model",
-  "name": "convpe_partial",
+  "name": "convpe_normed_lpad",
   "num_heads": 3,
   "num_hidden_layers": 12,
   "num_layers": 12,

@@ -68,19 +68,14 @@ def main(cfg: dict | None = None):
         max_seq_len=args.block_size,
     )
     convpe = copy.deepcopy(rope)
-    convpe.name = "convpe"
+    convpe.name = "convpe_normed_learnpad"
     convpe.dim_rope = 0
     convpe.dim_convpe = 4
     convpe.win_convpe = 128
 
     # configs.append(rope) 
     configs.append(convpe)
-    """
-    RoPE Parameters: 14724648
-    Convpe w128d4 Parameters: 15521832
-    Convpe w128d4 Partial Parameters: 15525696
-    Convpe w128d4 Full Parameters: 15531912
-    """
+
     print("========== configs to be trained ==========")
     for config in configs:
         print(config.name)

@@ -2,7 +2,7 @@ from typing import Optional, Tuple
 import torch
 from torch import Tensor, nn
 from torch.nn import functional as F
-from scaled_linear import ScaledLinear, rms_norm
+from normed_linear import NormedLinear, rms_norm
 from convpe import ConvPE, attention
 
 
@@ -84,9 +84,9 @@ class GatedFeedForward(nn.Module):
 
     def __init__(self, dim_model, dim_ffn):
         super().__init__()
-        self.wg = ScaledLinear(dim_model, dim_ffn, normed_input=True)
-        self.wv = ScaledLinear(dim_model, dim_ffn, normed_input=True)
-        self.wo = ScaledLinear(dim_ffn, dim_model)
+        self.wg = NormedLinear(dim_model, dim_ffn, normed_input=True)
+        self.wv = NormedLinear(dim_model, dim_ffn, normed_input=True)
+        self.wo = NormedLinear(dim_ffn, dim_model)
 
     def forward(self, x: Tensor) -> Tensor:
         x = rms_norm(x)
@@ -113,12 +113,12 @@ class MultiQueryAttention(nn.Module):
         self.rope = rope
         if dim_convpe > 0 and window_convpe > 0 and rope is None:
             self.convpe = ConvPE(dim_model, dim_convpe, window_convpe)
-        self.wq = ScaledLinear(
+        self.wq = NormedLinear(
             dim_model, num_heads * dim_head, False, normed_input=True
         )
-        self.wkv = ScaledLinear(dim_model, dim_head, False, normed_input=True)
-        self.wg = ScaledLinear(dim_model, num_heads * dim_head, normed_input=True)
-        self.wo = ScaledLinear(num_heads * dim_head, dim_model)
+        self.wkv = NormedLinear(dim_model, dim_head, False, normed_input=True)
+        self.wg = NormedLinear(dim_model, num_heads * dim_head, normed_input=True)
+        self.wo = NormedLinear(num_heads * dim_head, dim_model)
 
     def forward(
         self,

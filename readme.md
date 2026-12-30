@@ -9,8 +9,11 @@ ConvPE (Convolutional Position Embedding) improves both the performance and effi
 
 ## Installation
 
-### Just copy convpe.py and scaled_linear.py to your project.
+**Copy convpe.py and normed_linear.py to your project.**
+
 If you want higher performance, copy attn_tilelang_pretrain.py and attn_tilelang.py to your project.
+
+Put $X_{down}$.unfold into share memory or register can further improve forward performance.
 
 ## Evaluations Overview
 ![overview](/paper/overview.png)
@@ -114,23 +117,13 @@ CIFAR-100 peer comparison (ConvPE2D is w3d4):
 | DAPE2D V2 | 5.374 | 92.74 | 66.01 |
 | ConvPE2D | 5.377 | 82.03 | **67.98** |
 
-## Scaled Linear Layers
+## Normalized Linear Layers and Learnable Padding
 
-Scaled Linear Layers: https://arxiv.org/abs/2605.26895
+**Normalized Linear Layer**: https://arxiv.org/abs/2605.26895
 
-I tried two ways to integrate ConvPE with Scaled Linear Layers.
+I train four tiny Gated Multi-Query Attention K=V models on WikiText-103 with Normalized Linear Layers. All normalization layers use weight decay to 1 which means using **weight + 1** as the **scale_factor**. RoPE(14.7M) use dim_rope=64. ConvPE(15.5M +5.4%) use w128d4. ConvPE Normed use Normalized Linear Layers. ConvPE Normed LearnPad use Normalized Linear Layers and Learnable Padding. Experiments shows that both Normalized Linear Layers and Learnable Padding improve the performance of ConvPE.
 
-1. **Full** that add pre and post RMSNorm to both projection and convolution layers.
-
-2. **Partial** that only add pre-RMSNorm to the projection layer and post-RMSNorm to the convolution layer.
-
-I trained four tiny Gated Multi-Query Attention K=V models on WikiText-103 with Muon and AdamW.
-RoPE(14.7M) use dim_rope=64. ConvPE(15.5M +5.4%) use w128d4.
-All normalization layers use weight decay to 1 which means using **weight + 1** as the **scale_factor**.
-
-![](scaledlinear/wikitext103.png)
-
-Experiments shows that ConvPE with Full Scaled Linear Layers is the optimal choice.
+![](normed_linear/wikitext103.png)
 
 ## Sliding Window Attention with lookahead global key-values
 I train two tiny models using size 128 Sliding Window Shared-KV Gated Multi-Query Attention with lookahead global key-values. (Deepseek v4.1 + Minimax M4)
